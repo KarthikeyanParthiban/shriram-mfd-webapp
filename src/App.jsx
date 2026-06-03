@@ -46,7 +46,11 @@ import {
   Map,
   UserCheck,
   ArrowLeft,
-  BookOpen
+  BookOpen,
+  Image,
+  Menu,
+  Brain,
+  PieChart
 } from 'lucide-react';
 import { Line, Doughnut, Bar } from 'react-chartjs-2';
 import {
@@ -105,6 +109,14 @@ export default function App() {
   ]);
 
   const [currentTab, setCurrentTab] = useState('dashboard');
+  
+  // Calendar & Tasks States
+  const [calendarTasks, setCalendarTasks] = useState([
+    { id: 1, title: 'Portfolio Review with Ananya', date: '2026-05-22', time: '10:00 AM', type: 'Review', status: 'pending' },
+    { id: 2, title: 'Follow-up on lapsed SIP - Vijay', date: '2026-05-23', time: '02:00 PM', type: 'Follow-up', status: 'pending' },
+    { id: 3, title: 'Tax Harvesting call - Suresh', date: '2026-05-24', time: '11:30 AM', type: 'Call', status: 'pending' }
+  ]);
+  const [newTaskData, setNewTaskData] = useState({ title: '', date: '', time: '', type: 'Call' });
   
   // Wealth Goal Step-up Calculator States
   const [projSipAmount, setProjSipAmount] = useState(25000);
@@ -209,6 +221,38 @@ export default function App() {
   const [copiedSuccess, setCopiedSuccess] = useState(false);
   const [shareStatus, setShareStatus] = useState('');
   const [showCopilot, setShowCopilot] = useState(false);
+
+  // Marketing Central States
+  const [coBrandName, setCoBrandName] = useState('Rajesh Kumar (ARN-12345)');
+  const [coBrandPhone, setCoBrandPhone] = useState('+91 98765 43210');
+  const [selectedBanner, setSelectedBanner] = useState('tax_season');
+  const [socialLanguage, setSocialLanguage] = useState('English');
+
+  // Quick Links / Transaction Links State
+  const [txFund, setTxFund] = useState('flexi_cap');
+  const [txClient, setTxClient] = useState('');
+
+  // Resources State
+  const [locatorSearch, setLocatorSearch] = useState('');
+
+  // Dummy Proposal UI States
+  const [posterGenerated, setPosterGenerated] = useState(false);
+  const [isGeneratingPoster, setIsGeneratingPoster] = useState(false);
+  const [locatorResults, setLocatorResults] = useState(null);
+  const [qaStatus, setQaStatus] = useState('');
+  const [qaError, setQaError] = useState(false);
+  const [qaInput, setQaInput] = useState('');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [linkCopiedStatus, setLinkCopiedStatus] = useState(false);
+  const [captionCopiedStatus, setCaptionCopiedStatus] = useState(false);
+  const [downloadedForm, setDownloadedForm] = useState(null);
+  const [viewedPdf, setViewedPdf] = useState(null);
+  const [genericStatus, setGenericStatus] = useState({});
+  const [activeQuiz, setActiveQuiz] = useState(false);
+  const [quizStep, setQuizStep] = useState(0); // 0 = start, 1, 2, 3, 4 = completed
+  const [quizScore, setQuizScore] = useState(0);
+  const [selectedQuizAnswer, setSelectedQuizAnswer] = useState(null);
+  const [showFullPreview, setShowFullPreview] = useState(false);
 
   // Market indices
   const markets = DATA.marketData;
@@ -1005,15 +1049,17 @@ export default function App() {
   }
 
   return (
-    <div className="app-container">
+    <div className="app">
       
-      {/* ==================== SIDEBAR ==================== */}
-      <aside className="sidebar">
-        <div className="brand">
-          <img src="/src/assets/logo.png" alt="Shriram AMC Logo" className="brand-logo" onError={(e) => {e.target.src = 'https://placehold.co/100x100/12243d/ffffff?text=S'}} />
-          <div className="brand-text">
-            <span className="brand-title">Shriram AMC</span>
-            <span className="brand-subtitle">MFD Intelligence</span>
+      {/* ==================== LEFT SIDEBAR ==================== */}
+      <aside className={`sidebar ${isMobileMenuOpen ? 'active' : ''}`}>
+        <div className="sidebar-header">
+          <div className="brand">
+            <img src="/src/assets/logo.png" alt="Shriram AMC Logo" className="brand-logo" onError={(e) => {e.target.src = 'https://placehold.co/100x100/12243d/ffffff?text=S'}} />
+            <div className="brand-text">
+              <span className="brand-title">Shriram AMC</span>
+              <span className="brand-subtitle">MFD Intelligence</span>
+            </div>
           </div>
         </div>
         
@@ -1036,193 +1082,89 @@ export default function App() {
             </span>
           </div>
         </div>
-
-        {/* ==================== PORTAL SWITCHER ==================== */}
-        {userRole !== 'admin' && (
-          <div style={{ padding: '8px 16px', borderBottom: '1px solid var(--glass-border)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <span style={{ fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '1px', color: 'var(--text-secondary)', fontWeight: 600 }}>Active Portal Mode</span>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', backgroundColor: 'var(--bg-primary)', padding: '3px', borderRadius: '8px', border: '1px solid var(--glass-border)' }}>
-              <button 
-                style={{
-                  background: userRole === 'ifa' ? 'var(--accent-gold)' : 'transparent',
-                  color: userRole === 'ifa' ? '#ffffff' : 'var(--text-secondary)',
-                  border: 'none',
-                  padding: '6px 4px',
-                  borderRadius: '6px',
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  transition: 'all 0.2s ease',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '4px'
-                }}
-                onClick={() => handlePortalModeChange('ifa')}
-              >
-                <Users style={{ width: '12px', height: '12px' }} />
-                IFA OS
-              </button>
-              <button 
-                style={{
-                  background: userRole === 'rm' ? 'var(--accent-gold)' : 'transparent',
-                  color: userRole === 'rm' ? '#ffffff' : 'var(--text-secondary)',
-                  border: 'none',
-                  padding: '6px 4px',
-                  borderRadius: '6px',
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  transition: 'all 0.2s ease',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '4px'
-                }}
-                onClick={() => handlePortalModeChange('rm')}
-              >
-                <Award style={{ width: '12px', height: '12px' }} />
-                RM Portal
-              </button>
-            </div>
-          </div>
-        )}
+        {/* ==================== PORTAL SWITCHER REMOVED ==================== */}
         
         <ul className="nav-menu">
           {userRole === 'ifa' && (
             <>
+              {/* === GROWTH & MARKETING HUB === */}
+              <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-secondary)', padding: '16px 16px 8px', letterSpacing: '0.05em', fontWeight: '700' }}>Growth & Marketing</div>
+              <li className={`nav-item ${currentTab === 'marketing_central' ? 'active' : ''}`} onClick={() => navigateTo('marketing_central')}>
+                <a>
+                  <Sparkles className="nav-icon" style={{ color: 'var(--accent-gold)' }} />
+                  Marketing Central
+                </a>
+              </li>
+              <li className={`nav-item ${currentTab === 'campaigns' ? 'active' : ''}`} onClick={() => navigateTo('campaigns')}>
+                <a>
+                  <MessageSquare className="nav-icon" style={{ color: 'var(--color-purple)' }} />
+                  Campaign Builder
+                </a>
+              </li>
+
+              {/* === OPERATIONS HUB === */}
+              <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-secondary)', padding: '16px 16px 8px', letterSpacing: '0.05em', fontWeight: '700' }}>Operations</div>
               <li className={`nav-item ${currentTab === 'dashboard' ? 'active' : ''}`} onClick={() => navigateTo('dashboard')}>
                 <a>
                   <LayoutDashboard className="nav-icon" />
-                  Dashboard
+                  Dashboard & Quick Links
                 </a>
               </li>
               <li className={`nav-item ${currentTab === 'clients' ? 'active' : ''}`} onClick={() => navigateTo('clients')}>
                 <a>
                   <Users className="nav-icon" />
-                  Client Intelligence
+                  Client Rolodex
+                </a>
+              </li>
+              <li className={`nav-item ${currentTab === 'calendar' ? 'active' : ''}`} onClick={() => navigateTo('calendar')}>
+                <a>
+                  <Calendar className="nav-icon" style={{ color: 'var(--color-purple)' }} />
+                  Calendar & Tasks
                 </a>
               </li>
               <li className={`nav-item ${currentTab === 'goals' ? 'active' : ''}`} onClick={() => navigateTo('goals')}>
                 <a>
-                  <Compass className="nav-icon" style={{ color: 'var(--color-info)' }} />
+                  <Target className="nav-icon" style={{ color: 'var(--color-success)' }} />
                   Wealth Goals
+                </a>
+              </li>
+              <li className={`nav-item ${currentTab === 'resources' ? 'active' : ''}`} onClick={() => navigateTo('resources')}>
+                <a>
+                  <Compass className="nav-icon" style={{ color: 'var(--color-info)' }} />
+                  Resources & Support
+                </a>
+              </li>
+
+              {/* === KNOWLEDGE & STRATEGY HUB === */}
+              <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-secondary)', padding: '16px 16px 8px', letterSpacing: '0.05em', fontWeight: '700' }}>Knowledge & Strategy</div>
+              <li className={`nav-item ${currentTab === 'funds' ? 'active' : ''}`} onClick={() => navigateTo('funds')}>
+                <a>
+                  <PieChart className="nav-icon" style={{ color: 'var(--accent-gold)' }} />
+                  Fund Research
                 </a>
               </li>
               <li className={`nav-item ${currentTab === 'recommender' ? 'active' : ''}`} onClick={() => navigateTo('recommender')}>
                 <a>
-                  <Sliders className="nav-icon" style={{ color: 'var(--accent-gold)' }} />
+                  <TrendingUp className="nav-icon" style={{ color: 'var(--color-info)' }} />
                   Fund Recommender
                 </a>
               </li>
-              <li className={`nav-item ${currentTab === 'funds' ? 'active' : ''}`} onClick={() => navigateTo('funds')}>
+              <li className={`nav-item ${currentTab === 'fm_desk' ? 'active' : ''}`} onClick={() => navigateTo('fm_desk')}>
                 <a>
-                  <BarChart2 className="nav-icon" />
-                  Fund Research
-                </a>
-              </li>
-              <li className={`nav-item ${currentTab === 'chatbot' ? 'active' : ''}`} onClick={() => navigateTo('chatbot')}>
-                <a>
-                  <MessageSquare className="nav-icon" style={{ color: 'var(--color-success)' }} />
-                  AI Chatbot
-                </a>
-              </li>
-              <li className={`nav-item ${currentTab === 'campaigns' ? 'active' : ''}`} onClick={() => navigateTo('campaigns')}>
-                <a>
-                  <Sparkles className="nav-icon" style={{ color: 'var(--color-purple)' }} />
-                  Campaign Builder
+                  <BarChart2 className="nav-icon" style={{ color: 'var(--color-success)' }} />
+                  Fund Manager Desk
                 </a>
               </li>
               <li className={`nav-item ${currentTab === 'insights' ? 'active' : ''}`} onClick={() => navigateTo('insights')}>
                 <a>
-                  <Lightbulb className="nav-icon" />
-                  Actionable Insights
-                  {unreadNotifications.length > 0 && (
-                    <span className="badge badge-danger" style={{ padding: '1px 6px', fontSize: '0.65rem', marginLeft: 'auto' }}>
-                      {unreadNotifications.length}
-                    </span>
-                  )}
-                </a>
-              </li>
-              <li className={`nav-item ${currentTab === 'analytics' ? 'active' : ''}`} onClick={() => navigateTo('analytics')}>
-                <a>
-                  <TrendingUp className="nav-icon" />
-                  Business Analytics
-                </a>
-              </li>
-            </>
-          )}
-
-          {userRole === 'rm' && (
-            <>
-              <li className={`nav-item ${currentTab === 'dashboard' ? 'active' : ''}`} onClick={() => navigateTo('dashboard')}>
-                <a>
-                  <LayoutDashboard className="nav-icon" />
-                  RM Dashboard
-                </a>
-              </li>
-              <li className={`nav-item ${currentTab === 'ifas' ? 'active' : ''}`} onClick={() => navigateTo('ifas')}>
-                <a>
-                  <Building className="nav-icon" style={{ color: 'var(--accent-gold)' }} />
-                  Distributor Directory
-                </a>
-              </li>
-              <li className={`nav-item ${currentTab === 'sip' ? 'active' : ''}`} onClick={() => navigateTo('sip')}>
-                <a>
-                  <Map className="nav-icon" style={{ color: 'var(--color-info)' }} />
-                  SIP Mobilization Map
-                </a>
-              </li>
-              <li className={`nav-item ${currentTab === 'performance' ? 'active' : ''}`} onClick={() => navigateTo('performance')}>
-                <a>
-                  <Award className="nav-icon" style={{ color: 'var(--color-success)' }} />
-                  RM Performance
-                </a>
-              </li>
-              <li className={`nav-item ${currentTab === 'campaigns' ? 'active' : ''}`} onClick={() => navigateTo('campaigns')}>
-                <a>
-                  <Sparkles className="nav-icon" style={{ color: 'var(--color-purple)' }} />
-                  Campaign Studio
+                  <Brain className="nav-icon" style={{ color: 'var(--color-purple)' }} />
+                  AI Hub
                 </a>
               </li>
               <li className={`nav-item ${currentTab === 'chatbot' ? 'active' : ''}`} onClick={() => navigateTo('chatbot')}>
                 <a>
-                  <MessageSquare className="nav-icon" style={{ color: 'var(--color-success)' }} />
-                  RM AI Strategist
-                </a>
-              </li>
-            </>
-          )}
-
-          {userRole === 'admin' && (
-            <>
-              <li className={`nav-item ${currentTab === 'admin_dashboard' ? 'active' : ''}`} onClick={() => navigateTo('admin_dashboard')}>
-                <a>
-                  <LayoutDashboard className="nav-icon" style={{ color: 'var(--accent-gold)' }} />
-                  Admin Command
-                </a>
-              </li>
-              <li className={`nav-item ${currentTab === 'admin_approvals' ? 'active' : ''}`} onClick={() => navigateTo('admin_approvals')}>
-                <a>
-                  <UserCheck className="nav-icon" style={{ color: 'var(--color-info)' }} />
-                  Onboarding Desk
-                  {pendingApprovals.length > 0 && (
-                    <span className="badge badge-danger" style={{ padding: '1px 6px', fontSize: '0.65rem', marginLeft: 'auto', backgroundColor: 'var(--color-info)' }}>
-                      {pendingApprovals.length}
-                    </span>
-                  )}
-                </a>
-              </li>
-              <li className={`nav-item ${currentTab === 'admin_policies' ? 'active' : ''}`} onClick={() => navigateTo('admin_policies')}>
-                <a>
-                  <Sliders className="nav-icon" style={{ color: 'var(--color-purple)' }} />
-                  Policy Manager
-                </a>
-              </li>
-              <li className={`nav-item ${currentTab === 'admin_logs' ? 'active' : ''}`} onClick={() => navigateTo('admin_logs')}>
-                <a>
-                  <FileText className="nav-icon" style={{ color: 'var(--color-success)' }} />
-                  System Audit Logs
+                  <Lightbulb className="nav-icon" />
+                  AI Voice Bot
                 </a>
               </li>
             </>
@@ -1258,14 +1200,22 @@ export default function App() {
       <main className="main-wrapper">
         
         <header className="top-header">
-          <div className="page-title-area">
-            <h2 className="page-title" style={{ textTransform: 'capitalize' }}>
-              {currentTab === 'funds' ? 'Fund Research' : currentTab === 'insights' ? 'AI Hub' : currentTab === 'recommender' ? 'Fund Recommender' : currentTab === 'chatbot' ? 'AI Strategy Chat' : currentTab === 'campaigns' ? 'Marketing Campaigns' : currentTab === 'goals' ? 'Wealth Goals' : currentTab === 'ifas' ? 'Distributor Directory' : currentTab === 'sip' ? 'SIP Mobilization Map' : currentTab === 'performance' ? 'Performance Board' : currentTab === 'admin_dashboard' ? 'Admin Command Center' : currentTab === 'admin_approvals' ? 'Distributor Onboarding Desk' : currentTab === 'admin_policies' ? 'System Policy Manager' : currentTab === 'admin_logs' ? 'System Audit Logs' : currentTab}
-            </h2>
+          <div className="page-title-area" style={{ display: 'flex', alignItems: 'flex-start', gap: '16px' }}>
+            <button className="mobile-menu-btn" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} aria-label="Toggle Menu">
+              <Menu style={{ width: '24px', height: '24px' }} />
+            </button>
+            <div>
+              <h2 className="page-title" style={{ textTransform: 'capitalize', margin: 0 }}>
+                {currentTab === 'funds' ? 'Fund Research' : currentTab === 'marketing_central' ? 'Marketing Central' : currentTab === 'resources' ? 'Resources & Support' : currentTab === 'fm_desk' ? 'Fund Manager Desk' : currentTab === 'insights' ? 'AI Hub' : currentTab === 'calendar' ? 'Calendar & Tasks' : currentTab === 'recommender' ? 'Fund Recommender' : currentTab === 'chatbot' ? 'AI Strategy Chat' : currentTab === 'campaigns' ? 'Marketing Campaigns' : currentTab === 'goals' ? 'Wealth Goals' : currentTab === 'ifas' ? 'Distributor Directory' : currentTab === 'sip' ? 'SIP Mobilization Map' : currentTab === 'performance' ? 'Performance Board' : currentTab === 'admin_dashboard' ? 'Admin Command Center' : currentTab === 'admin_approvals' ? 'Distributor Onboarding Desk' : currentTab === 'admin_policies' ? 'System Policy Manager' : currentTab === 'admin_logs' ? 'System Audit Logs' : currentTab}
+              </h2>
             <span className="page-subtitle">
               {currentTab === 'dashboard' && 'Welcome back, Rajesh | Business overview & real-time analytics.'}
-              {currentTab === 'clients' && 'Advanced segmentation, active SIP books, and actionable client wellness indices.'}
+              {currentTab === 'clients' && 'A lightweight rolodex for generating personalized transaction links and tracking client interactions.'}
+              {currentTab === 'marketing_central' && 'Co-branding enablement, campaign ideas, and social media captions ready to share.'}
+              {currentTab === 'resources' && 'Central repository for forms, mandates, and AMC/CAMS Service Centre locators.'}
+              {currentTab === 'fm_desk' && 'Direct access to Fund Manager commentary videos, insights, and monthly factsheets.'}
               {currentTab === 'recommender' && 'Generate custom Shriram AMC investment model mixes based on client criteria.'}
+              {currentTab === 'calendar' && 'Manage your scheduled client reviews, follow-ups, and daily operational tasks.'}
               {currentTab === 'funds' && 'Detailed portfolio tracking, multi-fund comparison metrics, and insights.'}
               {currentTab === 'chatbot' && 'Strategize AUM targets & recovery campaigns instantly using Text & Voice.'}
               {currentTab === 'campaigns' && 'Personalized brand materials ready to share via SMS, WhatsApp, and RCS.'}
@@ -1276,6 +1226,7 @@ export default function App() {
               {currentTab === 'sip' && 'Track territory-wise systematic plans, region shares, and mobilization maps.'}
               {currentTab === 'performance' && 'Team rankings, annual target progress, and regional performance scorecard.'}
             </span>
+            </div>
           </div>
           
           <div className="header-right">
@@ -1342,20 +1293,32 @@ export default function App() {
           {/* ==================== 1. DASHBOARD PAGE ==================== */}
           {currentTab === 'dashboard' && (
             <div className="page-route">
-              {unreadNotifications.length > 0 && (
-                <div className="action-banner">
-                  <div className="banner-left">
-                    <div className="banner-icon-box">
-                      <AlertTriangle style={{ width: '24px', height: '24px' }} />
-                    </div>
-                    <div className="banner-text-box">
-                      <h4>High Risk of SIP Book Lapsation!</h4>
-                      <p>3 premium clients have SIP mandates due for expiry in 15 days. Estimated AUM flow loss: <strong>₹45,000/month</strong>.</p>
-                    </div>
-                  </div>
-                  <button className="banner-action-btn" onClick={() => navigateTo('insights')}>Resolve Now</button>
+              
+              {/* === DASHBOARD NOTIFICATIONS === */}
+              <div className="action-banner">
+                <span className="banner-badge">Urgent Update</span>
+                <span className="banner-text">Market correction alert: Engage High-Net-Worth clients regarding top-up opportunities in Shriram Flexi Cap Fund.</span>
+                <button className="banner-action-btn" onClick={() => navigateTo('insights')}>View Client List <ArrowRight style={{ width: '14px', height: '14px' }} /></button>
+              </div>
+
+              {/* === IDEA & FEEDBACK SHARING (New) === */}
+              <div className="glass-card" style={{ marginBottom: '24px', padding: '16px', background: 'linear-gradient(135deg, rgba(255, 180, 0, 0.05) 0%, rgba(13, 148, 136, 0.05) 100%)' }}>
+                <h3 style={{ fontSize: '1.1rem', marginBottom: '8px', color: 'var(--text-primary)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <MessageSquare style={{ width: '18px', height: '18px', color: 'var(--accent-gold)' }} />
+                  Share Ideas & Thoughts
+                </h3>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '12px' }}>Have an idea for a new product, or feedback on our services? Let the Shriram AMC team know directly.</p>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <input type="text" className="form-input" placeholder="Type your suggestion here..." />
+                  <button className="action-btn" onClick={() => {
+                    setGenericStatus({...genericStatus, feedback: 'success'});
+                    setTimeout(() => setGenericStatus(prev => ({...prev, feedback: null})), 3000);
+                  }}>
+                    {genericStatus.feedback ? 'Shared!' : 'Share'}
+                  </button>
                 </div>
-              )}
+                {genericStatus.feedback && <p style={{ fontSize: '0.8rem', color: 'var(--color-success)', marginTop: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}><CheckCircle style={{ width: '14px', height: '14px' }} /> Your feedback has been sent to the AMC team.</p>}
+              </div>
 
               {/* CRM CLIENT COMPONENT UPGRADES */}
               <div className="grid-metrics">
@@ -1459,6 +1422,46 @@ export default function App() {
                 )}
               </div>
 
+              {/* Quick Links / Transaction Link Generator */}
+              {userRole === 'ifa' && (
+                <div className="glass-card" style={{ marginBottom: '24px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  <h3 style={{ fontSize: '1.2rem', marginBottom: '8px', color: 'var(--text-primary)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Share2 style={{ width: '18px', height: '18px', color: 'var(--accent-gold)' }} />
+                    Quick Transaction Link Generator
+                  </h3>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Generate ARN-embedded direct investment links for clients to share via WhatsApp or Email.</p>
+                  
+                  <div className="quick-links-grid">
+                    <div>
+                      <label style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '6px' }}>Select Scheme</label>
+                      <select className="form-select" value={txFund} onChange={e => setTxFund(e.target.value)}>
+                        <option value="flexi_cap">Shriram Flexi Cap Fund</option>
+                        <option value="balanced_adv">Shriram Balanced Advantage Fund</option>
+                        <option value="liquid">Shriram Liquid Fund</option>
+                        <option value="elss">Shriram ELSS Tax Saver Fund</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '6px' }}>Client Name / ID (Optional)</label>
+                      <input type="text" className="form-input" placeholder="e.g. Ramesh" value={txClient} onChange={e => setTxClient(e.target.value)} />
+                    </div>
+                    <div>
+                      <button className="fund-btn fund-btn-primary" style={{ width: '100%', display: 'flex', justifyContent: 'center', gap: '8px' }} onClick={() => {
+                        const baseUrl = 'https://invest.shriramamc.in/quick-invest';
+                        const arn = '12345';
+                        const link = `${baseUrl}?arn=${arn}&scheme=${txFund}${txClient ? '&ref=' + encodeURIComponent(txClient) : ''}`;
+                        navigator.clipboard.writeText(link);
+                        setLinkCopiedStatus(true);
+                        setTimeout(() => setLinkCopiedStatus(false), 2000);
+                      }}>
+                        {linkCopiedStatus ? <CheckCircle style={{ width: '16px', height: '16px' }} /> : <Copy style={{ width: '16px', height: '16px' }} />}
+                        {linkCopiedStatus ? 'Link Copied!' : 'Copy Link'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div className="split-analytics">
                 <div className="glass-card">
                   <div className="card-title-bar">
@@ -1554,6 +1557,53 @@ export default function App() {
           )}
 
           {/* ==================== 2. CLIENT INTELLIGENCE PAGE ==================== */}
+          {/* ==================== CALENDAR & TASKS PAGE ==================== */}
+          {currentTab === 'calendar' && (
+            <div className="page-route">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px' }}>
+                <div className="glass-card">
+                  <h3 style={{ fontSize: '1.2rem', marginBottom: '16px', color: 'var(--text-primary)', fontWeight: 700 }}>Upcoming Tasks</h3>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {calendarTasks.map(task => (
+                      <div key={task.id} style={{ padding: '16px', border: '1px solid var(--glass-border)', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div>
+                          <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{task.title}</div>
+                          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <Calendar style={{ width: '14px', height: '14px' }} /> {task.date} at {task.time}
+                          </div>
+                        </div>
+                        <span className="trend-badge" style={{ backgroundColor: 'var(--color-info-bg)', color: 'var(--color-info)' }}>{task.type}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="glass-card">
+                  <h3 style={{ fontSize: '1.2rem', marginBottom: '16px', color: 'var(--text-primary)', fontWeight: 700 }}>Schedule New Task</h3>
+                  <form onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!newTaskData.title) return;
+                    setCalendarTasks([...calendarTasks, { ...newTaskData, id: Date.now(), status: 'pending' }]);
+                    setNewTaskData({ title: '', date: '', time: '', type: 'Call' });
+                  }} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                    <input type="text" className="form-input" placeholder="Task Title (e.g. Call Rajesh)" value={newTaskData.title} onChange={e => setNewTaskData({...newTaskData, title: e.target.value})} required />
+                    <div style={{ display: 'flex', gap: '12px' }}>
+                      <input type="date" className="form-input" value={newTaskData.date} onChange={e => setNewTaskData({...newTaskData, date: e.target.value})} required />
+                      <input type="time" className="form-input" value={newTaskData.time} onChange={e => setNewTaskData({...newTaskData, time: e.target.value})} required />
+                    </div>
+                    <select className="form-select" value={newTaskData.type} onChange={e => setNewTaskData({...newTaskData, type: e.target.value})}>
+                      <option value="Call">Call</option>
+                      <option value="Review">Portfolio Review</option>
+                      <option value="Follow-up">Follow-up</option>
+                      <option value="Meeting">Meeting</option>
+                    </select>
+                    <button type="submit" className="action-btn" style={{ width: '100%', justifyContent: 'center' }}>Add Task</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          )}
+
           {currentTab === 'clients' && (
             <div className="page-route">
               <div className="glass-card" style={{ marginBottom: '24px' }}>
@@ -2229,6 +2279,597 @@ export default function App() {
             </div>
           )}
 
+          {/* ==================== RESOURCES HUB PAGE ==================== */}
+          {currentTab === 'resources' && (
+            <div className="page-route">
+              <div className="resources-grid">
+                <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  <h3 style={{ fontSize: '1.2rem', marginBottom: '8px', color: 'var(--text-primary)', fontWeight: 700 }}>Forms & Mandates Library</h3>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {['KYC Update Form', 'Common Transaction Form', 'SIP Mandate Form', 'Nomination Form', 'Change of Bank Form'].map((form, idx) => (
+                      <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', border: '1px solid var(--glass-border)', borderRadius: '8px', background: 'var(--bg-secondary)' }}>
+                        <span style={{ fontSize: '0.9rem', color: 'var(--text-primary)', fontWeight: 500 }}>{form}</span>
+                        <button className="fund-btn fund-btn-outline" style={{ padding: '6px 12px', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px' }} onClick={() => {
+                          setDownloadedForm(form);
+                          setTimeout(() => setDownloadedForm(null), 2000);
+                        }}>
+                          {downloadedForm === form ? <CheckCircle style={{ width: '14px', height: '14px', color: 'var(--color-success)' }} /> : <FileText style={{ width: '14px', height: '14px' }} />}
+                          {downloadedForm === form ? 'Downloaded' : 'Download'}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  <h3 style={{ fontSize: '1.2rem', marginBottom: '8px', color: 'var(--text-primary)', fontWeight: 700 }}>AMC & CAMS Locator</h3>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Find your nearest Shriram AMC branch or CAMS service centre.</p>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <input type="text" className="form-input" placeholder="Enter PIN code or City" value={locatorSearch} onChange={(e) => setLocatorSearch(e.target.value)} />
+                    <button className="action-btn" onClick={() => setLocatorResults([
+                      { name: 'Shriram AMC Branch - Andheri East', address: 'B-Wing, 101, Acme Plaza, Andheri Kurla Road', distance: '1.2 km' },
+                      { name: 'CAMS Service Center - Borivali', address: 'Hirji Heritage, 4th Floor, Off SV Road', distance: '4.5 km' }
+                    ])}>Search</button>
+                  </div>
+                  {locatorResults ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
+                       {locatorResults.map((res, i) => (
+                         <div key={i} style={{ padding: '12px', border: '1px solid var(--glass-border)', borderRadius: '8px', background: 'var(--bg-secondary)' }}>
+                           <h4 style={{ fontSize: '0.9rem', marginBottom: '4px' }}>{res.name}</h4>
+                           <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{res.address}</p>
+                           <span style={{ fontSize: '0.75rem', color: 'var(--color-success)', fontWeight: 600, marginTop: '6px', display: 'block' }}>{res.distance} away</span>
+                         </div>
+                       ))}
+                    </div>
+                  ) : (
+                    <div style={{ padding: '24px', textAlign: 'center', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px dashed var(--glass-border)', marginTop: '8px' }}>
+                      <MapPin style={{ width: '24px', height: '24px', color: 'var(--text-muted)', margin: '0 auto 8px' }} />
+                      <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Enter a location above to find branches</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* === NEW SUPPORT & ENGAGEMENT MODULE === */}
+                <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  <h3 style={{ fontSize: '1.2rem', marginBottom: '8px', color: 'var(--text-primary)', fontWeight: 700 }}>Connect & Support</h3>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Quick access to relationship management and service requests.</p>
+                  
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    <div style={{ padding: '16px', background: 'var(--bg-secondary)', border: '1px solid var(--glass-border)', borderRadius: '8px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                        <span style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}><Users style={{ width: '16px', height: '16px', color: 'var(--accent-gold)' }} /> Relationship Manager</span>
+                        <button className="fund-btn fund-btn-outline" style={{ padding: '4px 12px', fontSize: '0.75rem' }} onClick={() => {
+                          setGenericStatus({...genericStatus, rm: 'success'});
+                          setTimeout(() => setGenericStatus(prev => ({...prev, rm: null})), 3000);
+                        }}>
+                          {genericStatus.rm ? 'Notified!' : 'Contact'}
+                        </button>
+                      </div>
+                      <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Amit Sharma (+91 98765 43210)</p>
+                      {genericStatus.rm && <p style={{ fontSize: '0.75rem', color: 'var(--color-success)', marginTop: '4px' }}>Notification sent to RM.</p>}
+                    </div>
+
+                    <div style={{ padding: '16px', background: 'var(--bg-secondary)', border: '1px solid var(--glass-border)', borderRadius: '8px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                        <span style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}><Info style={{ width: '16px', height: '16px', color: 'var(--color-info)' }} /> IT & Portal Support</span>
+                        <button className="fund-btn fund-btn-outline" style={{ padding: '4px 12px', fontSize: '0.75rem' }} onClick={() => {
+                          setGenericStatus({...genericStatus, support: 'success'});
+                          setTimeout(() => setGenericStatus(prev => ({...prev, support: null})), 3000);
+                        }}>
+                          {genericStatus.support ? 'Ticket Raised' : 'Raise Ticket'}
+                        </button>
+                      </div>
+                      <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Get technical assistance for the portal.</p>
+                      {genericStatus.support && <p style={{ fontSize: '0.75rem', color: 'var(--color-success)', marginTop: '4px' }}>Ticket #49281 created.</p>}
+                    </div>
+
+                    <div style={{ padding: '16px', background: 'var(--bg-secondary)', border: '1px solid var(--glass-border)', borderRadius: '8px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                        <span style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}><Map style={{ width: '16px', height: '16px', color: 'var(--color-success)' }} /> Request for IAP</span>
+                        <button className="fund-btn fund-btn-outline" style={{ padding: '4px 12px', fontSize: '0.75rem' }} onClick={() => {
+                          setGenericStatus({...genericStatus, iap: 'success'});
+                          setTimeout(() => setGenericStatus(prev => ({...prev, iap: null})), 3000);
+                        }}>
+                          {genericStatus.iap ? 'Requested' : 'Request'}
+                        </button>
+                      </div>
+                      <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Schedule an Investor Awareness Program.</p>
+                      {genericStatus.iap && <p style={{ fontSize: '0.75rem', color: 'var(--color-success)', marginTop: '4px' }}>IAP request submitted to regional team.</p>}
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          )}
+
+          {/* ==================== FUND MANAGER DESK PAGE ==================== */}
+          {currentTab === 'fm_desk' && (
+            <div className="page-route">
+              <div className="fm-grid">
+                <div className="glass-card">
+                  <h3 style={{ fontSize: '1.2rem', marginBottom: '16px', color: 'var(--text-primary)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <BarChart2 style={{ width: '18px', height: '18px', color: 'var(--accent-gold)' }} />
+                    Latest Market Commentary
+                  </h3>
+                  <div style={{ width: '100%', height: '280px', backgroundColor: '#000', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px', position: 'relative', overflow: 'hidden' }}>
+                    {/* Mock Video Placeholder */}
+                    <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url("https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?q=80&w=2070&auto=format&fit=crop")', backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.6 }} />
+                    <button style={{ width: '64px', height: '64px', borderRadius: '50%', backgroundColor: 'var(--accent-gold)', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', zIndex: 10 }}>
+                      <div style={{ width: 0, height: 0, borderTop: '10px solid transparent', borderBottom: '10px solid transparent', borderLeft: '16px solid white', marginLeft: '6px' }} />
+                    </button>
+                  </div>
+                  <h4 style={{ fontSize: '1.1rem', marginBottom: '4px' }}>Navigating the Election Cycle Volatility</h4>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Shriram AMC Equity Desk | May 2026</p>
+                  
+                  <div style={{ marginTop: '24px', borderTop: '1px solid var(--glass-border)', paddingTop: '16px' }}>
+                    <h4 style={{ fontSize: '1rem', marginBottom: '12px' }}>Ask the Fund Manager</h4>
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <input type="text" aria-label="Question input" className="form-input" style={{ borderColor: qaError ? 'var(--color-danger)' : undefined }} placeholder="Type your question about portfolio strategy..." value={qaInput} onChange={e => { setQaInput(e.target.value); setQaError(false); }} />
+                      <button className="action-btn" onClick={() => {
+                         if (!qaInput.trim()) {
+                           setQaError(true);
+                           return;
+                         }
+                         setQaStatus('success');
+                         setQaInput('');
+                         setQaError(false);
+                         setTimeout(() => setQaStatus(''), 4000);
+                      }}>Submit Q&A</button>
+                    </div>
+                    {qaError && <span style={{ fontSize: '0.75rem', color: 'var(--color-danger)', marginTop: '4px', display: 'block' }}>Please enter a question before submitting.</span>}
+                    {qaStatus === 'success' && (
+                      <p style={{ fontSize: '0.8rem', color: 'var(--color-success)', marginTop: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}><CheckCircle style={{ width: '14px', height: '14px' }} /> Question submitted! We'll address it in the next update.</p>
+                    )}
+                  </div>
+
+                  {/* === NAV & UPDATES SUBSCRIPTION === */}
+                  <div style={{ marginTop: '24px', borderTop: '1px solid var(--glass-border)', paddingTop: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div>
+                      <h4 style={{ fontSize: '1rem', marginBottom: '4px' }}>Subscribe to Updates</h4>
+                      <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Get notified when new NAVs and FM insights are published.</p>
+                    </div>
+                    <button className={`fund-btn ${genericStatus.subscribe ? 'fund-btn-primary' : 'fund-btn-outline'}`} style={{ padding: '8px 16px', fontSize: '0.8rem' }} onClick={() => {
+                      setGenericStatus({...genericStatus, subscribe: !genericStatus.subscribe});
+                    }}>
+                      {genericStatus.subscribe ? 'Subscribed' : 'Subscribe'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  <h3 style={{ fontSize: '1.2rem', marginBottom: '8px', color: 'var(--text-primary)', fontWeight: 700 }}>Monthly Factsheets</h3>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {['Shriram Flexi Cap Fund', 'Shriram Balanced Advantage', 'Shriram Liquid Fund', 'Shriram Overnight Fund'].map((fund, idx) => (
+                      <div key={idx} style={{ padding: '12px', border: '1px solid var(--glass-border)', borderRadius: '8px', background: 'var(--bg-secondary)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>{fund}</span>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', background: 'var(--bg-tertiary)', padding: '2px 6px', borderRadius: '4px' }}>Apr 2026</span>
+                          <span style={{ fontSize: '0.75rem', color: viewedPdf === fund ? 'var(--color-success)' : 'var(--accent-gold)', background: viewedPdf === fund ? 'rgba(0,200,150,0.1)' : 'rgba(212,175,55,0.1)', padding: '2px 6px', borderRadius: '4px', cursor: 'pointer' }} onClick={() => {
+                             setViewedPdf(fund);
+                             setTimeout(() => setViewedPdf(null), 3000);
+                          }}>{viewedPdf === fund ? 'Opened in New Tab' : 'View PDF'}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ==================== MARKETING CENTRAL PAGE ==================== */}
+          {currentTab === 'marketing_central' && (
+            <div className="page-route">
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '30px' }}>
+                <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  <h3 style={{ fontSize: '1.2rem', marginBottom: '8px', color: 'var(--text-primary)', fontWeight: 700 }}>Co-branding Enablement</h3>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Configure your details to generate personalized marketing banners.</p>
+                  
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    <div>
+                      <label htmlFor="cobrand-name" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '6px' }}>Distributor Name / ARN</label>
+                      <input id="cobrand-name" type="text" className="form-input" value={coBrandName} onChange={e => setCoBrandName(e.target.value)} placeholder="e.g. Rajesh Kumar | ARN-78245" />
+                    </div>
+                    <div>
+                      <label htmlFor="cobrand-phone" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '6px' }}>Contact Number</label>
+                      <input id="cobrand-phone" type="text" className="form-input" value={coBrandPhone} onChange={e => setCoBrandPhone(e.target.value)} placeholder="e.g. +91 98765 43210" />
+                    </div>
+                    <div>
+                      <label htmlFor="cobrand-theme" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '6px' }}>Select Banner Theme</label>
+                      <select id="cobrand-theme" className="form-select" value={selectedBanner} onChange={e => setSelectedBanner(e.target.value)}>
+                        <option value="tax_season">Tax Saving Season (ELSS)</option>
+                        <option value="market_volatility">Market Volatility (Balanced Advantage)</option>
+                        <option value="sip_power">Power of SIP (Flexi Cap)</option>
+                      </select>
+                    </div>                    {/* Live Dynamic Preview Container */}
+                    <div style={{ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Live Co-Branded Preview:</span>
+                      <div 
+                        onClick={() => setShowFullPreview(true)}
+                        style={{ 
+                          width: '100%', 
+                          aspectRatio: '1 / 1', 
+                          backgroundColor: '#e2e8f0', 
+                          borderRadius: '12px', 
+                          display: 'flex', 
+                          flexDirection: 'column', 
+                          alignItems: 'center', 
+                          justifyContent: 'center', 
+                          color: '#64748b', 
+                          backgroundImage: `url(${
+                            selectedBanner === 'tax_season' ? '/tax_season.png' :
+                            selectedBanner === 'market_volatility' ? '/market_volatility.png' :
+                            '/sip_power.png'
+                          })`, 
+                          backgroundSize: '100% 100%', 
+                          backgroundPosition: 'center', 
+                          position: 'relative',
+                          boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
+                          border: '1px solid var(--glass-border)',
+                          overflow: 'hidden',
+                          cursor: 'pointer'
+                        }}
+                      >
+                         <div style={{ 
+                           position: 'absolute', 
+                           top: '12px', 
+                           right: '12px', 
+                           backgroundColor: 'rgba(15, 23, 42, 0.75)', 
+                           backdropFilter: 'blur(4px)', 
+                           color: 'white', 
+                           padding: '4px 8px', 
+                           borderRadius: '20px', 
+                           fontSize: '0.65rem', 
+                           fontWeight: 600, 
+                           display: 'flex', 
+                           alignItems: 'center', 
+                           gap: '4px',
+                           border: '1px solid rgba(255,255,255,0.1)'
+                         }}>
+                           <Search style={{ width: '10px', height: '10px' }} /> Click to Zoom
+                         </div>
+                         <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(15, 23, 42, 0.85)', backdropFilter: 'blur(4px)', color: 'white', padding: '10px 16px', fontSize: '0.8rem', display: 'flex', justifyContent: 'space-between', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+                           <span style={{ fontWeight: 600 }}>{coBrandName || 'Rajesh Kumar | ARN-78245'}</span>
+                           <span style={{ color: 'var(--accent-gold)', fontWeight: 600 }}>{coBrandPhone || '+91 98765 43210'}</span>
+                         </div>
+                      </div>
+                    </div>
+                    <button className="fund-btn fund-btn-primary" style={{ width: '100%', justifyContent: 'center', marginTop: '12px', display: 'flex', alignItems: 'center', gap: '8px' }} onClick={() => {
+                      setIsGeneratingPoster(true);
+                      setTimeout(() => {
+                        setIsGeneratingPoster(false);
+                        const a = document.createElement('a');
+                        a.href = selectedBanner === 'tax_season' ? '/tax_season.png' :
+                                 selectedBanner === 'market_volatility' ? '/market_volatility.png' :
+                                 '/sip_power.png';
+                        a.download = `shriram-${selectedBanner}-cobranded.png`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        setGenericStatus(prev => ({...prev, posterDownload: 'success'}));
+                        setTimeout(() => setGenericStatus(prev => ({...prev, posterDownload: null})), 3000);
+                      }, 1000);
+                    }}>
+                      <Sparkles style={{ width: '16px', height: '16px' }} />
+                      {isGeneratingPoster ? 'Compiling co-brand assets...' : 'Download High-Res Co-branded Banner'}
+                    </button>
+                    {genericStatus.posterDownload && (
+                      <p style={{ fontSize: '0.8rem', color: 'var(--color-success)', textAlign: 'center', marginTop: '4px' }}>
+                        ✓ Co-branded banner downloaded successfully! Ready to share.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  <h3 style={{ fontSize: '1.2rem', marginBottom: '8px', color: 'var(--text-primary)', fontWeight: 700 }}>Social Media Captions</h3>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Ready-to-post captions for your audience.</p>
+                    <select className="form-select" style={{ width: '120px', padding: '4px 8px' }} value={socialLanguage} onChange={e => setSocialLanguage(e.target.value)}>
+                      <option value="English">English</option>
+                      <option value="Hindi">Hindi</option>
+                      <option value="Tamil">Tamil</option>
+                    </select>
+                  </div>
+                  
+                  <div style={{ padding: '16px', backgroundColor: 'var(--bg-secondary)', borderRadius: '8px', border: '1px solid var(--glass-border)', fontSize: '0.9rem', lineHeight: '1.5', minHeight: '120px', display: 'flex', alignItems: 'center' }}>
+                    <span style={{ width: '100%' }}>
+                      {(() => {
+                        if (selectedBanner === 'tax_season') {
+                          if (socialLanguage === 'English') return "⏳ Don't wait until March to save tax! Invest in Shriram ELSS Tax Saver Fund today and enjoy wealth creation along with tax benefits up to ₹46,800 under Sec 80C. 📈 Contact me to start your SIP! #TaxSaving #MutualFunds #ShriramAMC";
+                          if (socialLanguage === 'Hindi') return "⏳ टैक्स बचाने के लिए मार्च का इंतज़ार न करें! आज ही श्रीराम ईएलएसएस टैक्स सेवर फंड में निवेश करें और धारा 80C के तहत ₹46,800 तक की टैक्स छूट के साथ संपत्ति बनाएँ। 📈 अपना SIP शुरू करने के लिए मुझे संपर्क करें! #TaxSaving #ShriramAMC";
+                          if (socialLanguage === 'Tamil') return "⏳ வரி சேமிக்க மார்ச் வரை காத்திருக்க வேண்டாம்! ஸ்ரீராம் இஎல்எஸ்எஸ் (ELSS) டாக்ஸ் சேவர் ஃபண்டில் இன்றே முதலீடு செய்யுங்கள். 80C-ன் கீழ் ₹46,800 வரை வரி சேமிப்புடன் செல்வத்தையும் உருவாக்குங்கள். 📈 SIP தொடங்க என்னை தொடர்பு கொள்ளவும்! #TaxSaving";
+                        } else if (selectedBanner === 'market_volatility') {
+                          if (socialLanguage === 'English') return "📉 Market volatility keeping you worried? Shriram Balanced Advantage Fund balances asset allocation automatically between equity and debt for smoother wealth creation. 🛡️ Contact me to invest! #BalancedAdvantage #WealthCare #ShriramAMC";
+                          if (socialLanguage === 'Hindi') return "📉 बाजार के उतार-चढ़ाव से परेशान? श्रीराम बैलेंस्ड एडवांटेज फंड इक्विटी और डेट के बीच एसेट एलोकेशन को स्वचालित रूप से संतुलित करता है। 🛡️ निवेश के लिए संपर्क करें! #BalancedAdvantage #ShriramAMC";
+                          if (socialLanguage === 'Tamil') return "📉 சந்தையின் ஏற்ற இறக்கங்கள் உங்களை கவலைப்பட வைக்கிறதா? ஸ்ரீராம் பேலன்ஸ்டு அட்வாண்டேஜ் ஃபண்ட் ஈக்விட்டி மற்றும் டெப்ட் இடையே தானாகவே முதலீட்டை சமநிலைப்படுத்துகிறது. 🛡️ முதலீடு செய்ய என்னை தொடர்பு கொள்ளவும்! #BalancedAdvantage";
+                        } else if (selectedBanner === 'sip_power') {
+                          if (socialLanguage === 'English') return "🚀 Ready to compound your wealth? Start a SIP in Shriram Flexi Cap Fund to dynamically invest across large, mid, and small-cap opportunities. 💰 Build long-term wealth consistently! #FlexiCap #SIPPower #ShriramAMC";
+                          if (socialLanguage === 'Hindi') return "🚀 अपनी संपत्ति को बढ़ाने के लिए तैयार हैं? लार्ज, मिड और स्मॉल-कैप अवसरों में सक्रिय निवेश के लिए श्रीराम फ्लेक्सी कैप फंड में एक SIP शुरू करें। 💰 लगातार दीर्घकालिक संपत्ति बनाएं! #FlexiCap #SIPPower #ShriramAMC";
+                          if (socialLanguage === 'Tamil') return "🚀 உங்கள் செல்வத்தைப் பெருக்கத் தயாரா? ஸ்ரீராம் பிளெக்சி கேப் ஃபண்டில் SIP-ஐத் தொடங்கி லார்ஜ், மிட் மற்றும் ஸ்மால்-கேப் வாய்ப்புகளில் முதலீடு செய்யுங்கள். 💰 நீண்ட கால செல்வத்தை உருவாக்குங்கள்! #FlexiCap #SIP";
+                        }
+                        return "Save and grow your wealth with Shriram AMC's curated mutual fund offerings! Contact me to invest.";
+                      })()}
+                    </span>
+                  </div>
+                  
+                  <button className="fund-btn fund-btn-outline" style={{ display: 'flex', justifyContent: 'center', gap: '8px', flex: 'none' }} onClick={() => {
+                    const text = (() => {
+                      if (selectedBanner === 'tax_season') {
+                        if (socialLanguage === 'English') return "⏳ Don't wait until March to save tax! Invest in Shriram ELSS Tax Saver Fund today and enjoy wealth creation along with tax benefits up to ₹46,800 under Sec 80C. 📈 Contact me to start your SIP! #TaxSaving #MutualFunds #ShriramAMC";
+                        if (socialLanguage === 'Hindi') return "⏳ टैक्स बचाने के लिए मार्च का इंतज़ार न करें! आज ही श्रीराम ईएलएसएस टैक्स सेवर फंड में निवेश करें और धारा 80C के तहत ₹46,800 तक की टैक्स छूट के साथ संपत्ति बनाएँ। 📈 अपना SIP शुरू करने के लिए मुझे संपर्क करें! #TaxSaving #ShriramAMC";
+                        if (socialLanguage === 'Tamil') return "⏳ வரி சேமிக்க மார்ச் வரை காத்திருக்க வேண்டாம்! ஸ்ரீராம் இஎல்எஸ்எஸ் (ELSS) டாக்ஸ் சேவர் ஃபண்டில் இன்றே முதலீடு செய்யுங்கள். 80C-ன் கீழ் ₹46,800 வரை வரி சேமிப்புடன் செல்வத்தையும் உருவாக்குங்கள். 📈 SIP தொடங்க என்னை தொடர்பு கொள்ளவும்! #TaxSaving";
+                      } else if (selectedBanner === 'market_volatility') {
+                        if (socialLanguage === 'English') return "📉 Market volatility keeping you worried? Shriram Balanced Advantage Fund balances asset allocation automatically between equity and debt for smoother wealth creation. 🛡️ Contact me to invest! #BalancedAdvantage #WealthCare #ShriramAMC";
+                        if (socialLanguage === 'Hindi') return "📉 बाजार के उतार-चढ़ाव से परेशान? श्रीराम बैलेंस्ड एडवांटेज फंड इक्विटी और डेट के बीच एसेट एलोकेशन को स्वचालित रूप से संतुलित करता है। 🛡️ निवेश के लिए संपर्क करें! #BalancedAdvantage #ShriramAMC";
+                        if (socialLanguage === 'Tamil') return "📉 சந்தையின் ஏற்ற இறக்கங்கள் உங்களை கவலைப்பட வைக்கிறதா? ஸ்ரீராம் பேலன்ஸ்டு அட்வாண்டேஜ் ஃபண்ட் ஈக்விட்டி மற்றும் டெப்ட் இடையே தானாகவே முதலீட்டை சமநிலைப்படுத்துகிறது. 🛡️ முதலீடு செய்ய என்னை தொடர்பு கொள்ளவும்! #BalancedAdvantage";
+                      } else if (selectedBanner === 'sip_power') {
+                        if (socialLanguage === 'English') return "🚀 Ready to compound your wealth? Start a SIP in Shriram Flexi Cap Fund to dynamically invest across large, mid, and small-cap opportunities. 💰 Build long-term wealth consistently! #FlexiCap #SIPPower #ShriramAMC";
+                        if (socialLanguage === 'Hindi') return "🚀 अपनी संपत्ति को बढ़ाने के लिए तैयार हैं? लार्ज, मिड और स्मॉल-कैप अवसरों में सक्रिय निवेश के लिए श्रीराम फ्लेक्सी कैप फंड में एक SIP शुरू करें। 💰 लगातार दीर्घकालिक संपत्ति बनाएं! #FlexiCap #SIPPower #ShriramAMC";
+                        if (socialLanguage === 'Tamil') return "🚀 உங்கள் செல்வத்தைப் பெருக்கத் தயாரா? ஸ்ரீராம் பிளெக்சி கேப் ஃபண்டில் SIP-ஐத் தொடங்கி லார்ஜ், மிட் மற்றும் ஸ்மால்-கேப் வாய்ப்புகளில் முதலீடு செய்யுங்கள். 💰 நீண்ட கால செல்வத்தை உருவாக்குங்கள்! #FlexiCap #SIP";
+                      }
+                      return "Save and grow your wealth with Shriram AMC's curated mutual fund offerings! Contact me to invest.";
+                    })();
+                    navigator.clipboard.writeText(text); 
+                    setCaptionCopiedStatus(true);
+                    setTimeout(() => setCaptionCopiedStatus(false), 2000);
+                  }}>
+                    {captionCopiedStatus ? <CheckCircle style={{ width: '16px', height: '16px', color: 'var(--color-success)' }} /> : <Copy style={{ width: '16px', height: '16px' }} />}
+                    {captionCopiedStatus ? 'Copied!' : 'Copy Caption'}
+                  </button>
+
+                  {/* Social Share Feed Preview Widget */}
+                  <div style={{ 
+                    marginTop: '16px', 
+                    borderTop: '1px solid var(--glass-border)', 
+                    paddingTop: '16px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px'
+                  }}>
+                    <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Social Share Feed Preview:</span>
+                    
+                    <div style={{
+                      backgroundColor: 'var(--bg-secondary)',
+                      border: '1px solid var(--glass-border)',
+                      borderRadius: '12px',
+                      padding: '16px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '12px',
+                      boxShadow: '0 4px 12px rgba(0,0,0,0.02)'
+                    }}>
+                      {/* Social Header */}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <div className="avatar" style={{ width: '36px', height: '36px', fontSize: '0.85rem' }}>RK</div>
+                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                          <span style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            {coBrandName || 'Rajesh Kumar'} 
+                            <span style={{ display: 'inline-block', width: '12px', height: '12px', borderRadius: '50%', backgroundColor: 'var(--color-success)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '8px', fontWeight: 'bold' }}>✓</span>
+                          </span>
+                          <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>Mutual Fund Distributor • Just now</span>
+                        </div>
+                      </div>
+
+                      {/* Social Body Text */}
+                      <p style={{ fontSize: '0.8rem', color: 'var(--text-primary)', margin: 0, lineHeight: '1.4' }}>
+                        {(() => {
+                          if (selectedBanner === 'tax_season') {
+                            if (socialLanguage === 'English') return "⏳ Don't wait until March to save tax! Invest in Shriram ELSS Tax Saver Fund today and enjoy wealth creation along with tax benefits up to ₹46,800 under Sec 80C. 📈 Contact me to start your SIP! #TaxSaving #MutualFunds #ShriramAMC";
+                            if (socialLanguage === 'Hindi') return "⏳ टैक्स बचाने के लिए मार्च का इंतज़ार न करें! आज ही श्रीराम ईएलएसएस टैक्स सेवर फंड में निवेश करें और धारा 80C के तहत ₹46,800 तक की टैक्स छूट के साथ संपत्ति बनाएँ। 📈 अपना SIP शुरू करने के लिए मुझे संपर्क करें! #TaxSaving #ShriramAMC";
+                            if (socialLanguage === 'Tamil') return "⏳ வரி சேமிக்க மார்ச் வரை காத்திருக்க வேண்டாம்! ஸ்ரீராம் இஎல்எஸ்எஸ் (ELSS) டாக்ஸ் சேவர் ஃபண்டில் இன்றே முதலீடு செய்யுங்கள். 80C-ன் கீழ் ₹46,800 வரை வரி சேமிப்புடன் செல்வத்தையும் உருவாக்குங்கள். 📈 SIP தொடங்க என்னை தொடர்பு கொள்ளவும்! #TaxSaving";
+                          } else if (selectedBanner === 'market_volatility') {
+                            if (socialLanguage === 'English') return "📉 Market volatility keeping you worried? Shriram Balanced Advantage Fund balances asset allocation automatically between equity and debt for smoother wealth creation. 🛡️ Contact me to invest! #BalancedAdvantage #WealthCare #ShriramAMC";
+                            if (socialLanguage === 'Hindi') return "📉 बाजार के उतार-चढ़ाव से परेशान? श्रीराम बैलेंस्ड एडवांटेज फंड इक्विटी और डेट के बीच एसेट एलोकेशन को स्वचालित रूप से संतुलित करता है। 🛡️ निवेश के लिए संपर्क करें! #BalancedAdvantage #ShriramAMC";
+                            if (socialLanguage === 'Tamil') return "📉 சந்தையின் ஏற்ற இறக்கங்கள் உங்களை கவலைப்பட வைக்கிறதா? ஸ்ரீராம் பேலன்ஸ்டு அட்வாண்டேஜ் ஃபண்ட் ஈக்விட்டி மற்றும் டெப்ட் இடையே தானாகவே முதலீட்டை சமநிலைப்படுத்துகிறது. 🛡️ முதலீடு செய்ய என்னை தொடர்பு கொள்ளவும்! #BalancedAdvantage";
+                          } else if (selectedBanner === 'sip_power') {
+                            if (socialLanguage === 'English') return "🚀 Ready to compound your wealth? Start a SIP in Shriram Flexi Cap Fund to dynamically invest across large, mid, and small-cap opportunities. 💰 Build long-term wealth consistently! #FlexiCap #SIPPower #ShriramAMC";
+                            if (socialLanguage === 'Hindi') return "🚀 अपनी संपत्ति को बढ़ाने के लिए तैयार हैं? लार्ज, मिड और स्मॉल-कैप अवसरों में सक्रिय निवेश के लिए श्रीराम फ्लेक्सी कैप फंड में एक SIP शुरू करें। 💰 लगातार दीर्घकालिक संपत्ति बनाएं! #FlexiCap #SIPPower #ShriramAMC";
+                            if (socialLanguage === 'Tamil') return "🚀 உங்கள் செல்வத்தைப் பெருக்கத் தயாரா? ஸ்ரீராம் பிளெக்சி கேப் ஃபண்டில் SIP-ஐத் தொடங்கி லார்ஜ், மிட் மற்றும் ஸ்மால்-கேப் வாய்ப்புகளில் முதலீடு செய்யுங்கள். 💰 நீண்ட கால செல்வத்தை உருவாக்குங்கள்! #FlexiCap #SIP";
+                          }
+                          return "Save and grow your wealth with Shriram AMC's curated mutual fund offerings! Contact me to invest.";
+                        })()}
+                      </p>
+
+                      {/* Mock Shared Post Image */}
+                      <div style={{
+                        width: '100%',
+                        aspectRatio: '1 / 1',
+                        borderRadius: '8px',
+                        border: '1px solid var(--glass-border)',
+                        backgroundImage: `url(${
+                          selectedBanner === 'tax_season' ? '/tax_season.png' :
+                          selectedBanner === 'market_volatility' ? '/market_volatility.png' :
+                          '/sip_power.png'
+                        })`,
+                        backgroundSize: '100% 100%',
+                        backgroundPosition: 'center',
+                        position: 'relative',
+                        overflow: 'hidden'
+                      }}>
+                         {/* Dynamic advisor watermark inside the post */}
+                         <div style={{ 
+                           position: 'absolute', 
+                           bottom: 0, 
+                           left: 0, 
+                           right: 0, 
+                           backgroundColor: 'rgba(15, 23, 42, 0.85)', 
+                           backdropFilter: 'blur(4px)', 
+                           color: 'white', 
+                           padding: '6px 12px', 
+                           fontSize: '0.65rem', 
+                           display: 'flex', 
+                           justifyContent: 'space-between',
+                           borderTop: '1px solid rgba(255,255,255,0.1)'
+                         }}>
+                           <span style={{ fontWeight: 600 }}>{coBrandName || 'Rajesh Kumar | ARN-78245'}</span>
+                           <span style={{ color: 'var(--accent-gold)', fontWeight: 600 }}>{coBrandPhone || '+91 98765 43210'}</span>
+                         </div>
+                      </div>
+
+                      {/* Mock Social Interactions */}
+                      <div style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        borderTop: '1px solid var(--glass-border)',
+                        paddingTop: '10px',
+                        fontSize: '0.75rem',
+                        color: 'var(--text-secondary)'
+                      }}>
+                        <span style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>👍 Like</span>
+                        <span style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>💬 Comment</span>
+                        <span style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>↪ Share</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* === GAMIFICATION & QUIZZES === */}
+                <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px', gridColumn: '1 / -1' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div>
+                      <h3 style={{ fontSize: '1.2rem', marginBottom: '4px', color: 'var(--text-primary)', fontWeight: 700 }}>Knowledge & Engagement Quizzes</h3>
+                      <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Test your knowledge or engage your investors with interactive gamified quizzes.</p>
+                    </div>
+                    <Target style={{ width: '24px', height: '24px', color: 'var(--accent-gold)' }} />
+                  </div>
+                  
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginTop: '8px' }}>
+                    
+                    <div style={{ padding: '20px', background: 'var(--bg-secondary)', border: '1px solid var(--glass-border)', borderRadius: '12px' }}>
+                      <h4 style={{ fontSize: '1rem', marginBottom: '8px' }}>Distributor Masterclass Quiz</h4>
+                      
+                      {!activeQuiz ? (
+                        <>
+                          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '16px', minHeight: '40px' }}>Take the monthly Shriram AMC product quiz. Top scorers win exclusive AMC merchandise.</p>
+                          <button className="fund-btn fund-btn-primary" style={{ width: '100%' }} onClick={() => {
+                            setActiveQuiz(true);
+                            setQuizStep(1);
+                            setQuizScore(0);
+                            setSelectedQuizAnswer(null);
+                          }}>
+                            Start Quiz
+                          </button>
+                        </>
+                      ) : (
+                        <div>
+                          {quizStep <= 3 ? (
+                            <div>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '8px' }}>
+                                <span>Question {quizStep} of 3</span>
+                                <span>Score: {quizScore}</span>
+                              </div>
+                              <p style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '12px' }}>
+                                {quizStep === 1 && "Which Shriram AMC fund offers tax deductions under Section 80C?"}
+                                {quizStep === 2 && "What is the primary benefit of a Step-Up SIP?"}
+                                {quizStep === 3 && "Shriram Balanced Advantage Fund belongs to which category?"}
+                              </p>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                {(() => {
+                                  const options = 
+                                    quizStep === 1 ? ["Shriram Flexi Cap Fund", "Shriram ELSS Tax Saver Fund", "Shriram Balanced Advantage Fund", "Shriram Multi Asset Allocation Fund"] :
+                                    quizStep === 2 ? ["Allows decreasing investment annually", "Maintains a fixed SIP amount forever", "Increases your periodic investment automatically to match your growing income", "Guarantees short-term market returns"] :
+                                    ["Pure Equity Fund", "Pure Debt Fund", "Hybrid (Asset Allocator) Fund", "Liquid Fund"];
+                                  const correctIdx = quizStep === 1 ? 1 : quizStep === 2 ? 2 : 2;
+
+                                  return options.map((opt, oIdx) => {
+                                    const isSelected = selectedQuizAnswer === oIdx;
+                                    const isCorrect = oIdx === correctIdx;
+                                    let borderStyle = '1px solid var(--glass-border)';
+                                    let bgStyle = 'var(--bg-tertiary)';
+                                    let cursorStyle = 'pointer';
+
+                                    if (selectedQuizAnswer !== null) {
+                                      cursorStyle = 'default';
+                                      if (isCorrect) {
+                                        borderStyle = '1px solid var(--color-success)';
+                                        bgStyle = 'rgba(0, 200, 150, 0.1)';
+                                      } else if (isSelected) {
+                                        borderStyle = '1px solid var(--color-danger)';
+                                        bgStyle = 'rgba(255, 71, 87, 0.1)';
+                                      }
+                                    }
+
+                                    return (
+                                      <div 
+                                        key={oIdx} 
+                                        style={{ padding: '8px 12px', border: borderStyle, background: bgStyle, borderRadius: '6px', fontSize: '0.8rem', cursor: cursorStyle, transition: 'all 0.2s' }}
+                                        onClick={() => {
+                                          if (selectedQuizAnswer !== null) return;
+                                          setSelectedQuizAnswer(oIdx);
+                                          if (oIdx === correctIdx) {
+                                            setQuizScore(prev => prev + 1);
+                                          }
+                                        }}
+                                      >
+                                        {opt}
+                                      </div>
+                                    );
+                                  });
+                                })()}
+                              </div>
+                              {selectedQuizAnswer !== null && (
+                                <button 
+                                  className="fund-btn fund-btn-primary" 
+                                  style={{ width: '100%', marginTop: '12px', padding: '6px' }}
+                                  onClick={() => {
+                                    setSelectedQuizAnswer(null);
+                                    setQuizStep(prev => prev + 1);
+                                  }}
+                                >
+                                  {quizStep === 3 ? 'Finish Quiz' : 'Next Question'}
+                                </button>
+                              )}
+                            </div>
+                          ) : (
+                            <div style={{ textAlign: 'center', padding: '10px 0' }}>
+                              <Award style={{ width: '40px', height: '40px', color: 'var(--accent-gold)', margin: '0 auto 10px' }} />
+                              <h5 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: '4px' }}>Quiz Completed!</h5>
+                              <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '8px' }}>Your Score: <strong style={{ color: 'var(--accent-gold)' }}>{quizScore} / 3</strong></p>
+                              <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '16px', minHeight: '36px' }}>
+                                {quizScore === 3 ? "Perfect! You are a Shriram AMC Certified Product Specialist! 🏆" : "Great effort! Review our funds to score a perfect 3/3. 📈"}
+                              </p>
+                              <div style={{ display: 'flex', gap: '8px' }}>
+                                <button className="fund-btn fund-btn-outline" style={{ flex: 1, padding: '6px' }} onClick={() => {
+                                  setQuizStep(1);
+                                  setQuizScore(0);
+                                  setSelectedQuizAnswer(null);
+                                }}>
+                                  Retake
+                                </button>
+                                <button className="fund-btn fund-btn-primary" style={{ flex: 1, padding: '6px' }} onClick={() => {
+                                  setActiveQuiz(false);
+                                }}>
+                                  Close
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <div style={{ padding: '20px', background: 'var(--bg-secondary)', border: '1px solid var(--glass-border)', borderRadius: '12px' }}>
+                      <h4 style={{ fontSize: '1rem', marginBottom: '8px' }}>Investor Financial Literacy Quiz</h4>
+                      <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '16px', minHeight: '40px' }}>Share this fun, gamified quiz with your clients to test their risk appetite and financial knowledge.</p>
+                      <button className="fund-btn fund-btn-outline" style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px' }} onClick={() => {
+                        navigator.clipboard.writeText("https://portal.shriramamc.in/investor-quiz?ref=ARN-78245");
+                        setGenericStatus({...genericStatus, quizLink: 'success'});
+                        setTimeout(() => setGenericStatus(prev => ({...prev, quizLink: null})), 3000);
+                      }}>
+                        {genericStatus.quizLink ? <CheckCircle style={{ width: '14px', height: '14px', color: 'var(--color-success)' }} /> : <Copy style={{ width: '14px', height: '14px' }} />}
+                        {genericStatus.quizLink ? 'Copied Link!' : 'Copy Shareable Link'}
+                      </button>
+                    </div>
+
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          )}
+
           {/* ==================== FEATURE 4: PERSONALIZED MARKETING CAMPAIGNS ==================== */}
           {currentTab === 'campaigns' && (
             <div className="page-route">
@@ -2405,6 +3046,41 @@ export default function App() {
                         <div style={{ whiteSpace: 'pre-line' }}>{getCampaignMessage()}</div>
                       </div>
                     </div>
+                  </div>
+                </div>
+
+                {/* === GAMIFICATION & QUIZZES === */}
+                <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px', gridColumn: '1 / -1' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div>
+                      <h3 style={{ fontSize: '1.2rem', marginBottom: '4px', color: 'var(--text-primary)', fontWeight: 700 }}>Knowledge & Engagement Quizzes</h3>
+                      <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Test your knowledge or engage your investors with interactive gamified quizzes.</p>
+                    </div>
+                    <Target style={{ width: '24px', height: '24px', color: 'var(--accent-gold)' }} />
+                  </div>
+                  
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginTop: '8px' }}>
+                    
+                    <div style={{ padding: '20px', background: 'var(--bg-secondary)', border: '1px solid var(--glass-border)', borderRadius: '12px' }}>
+                      <h4 style={{ fontSize: '1rem', marginBottom: '8px' }}>Distributor Masterclass Quiz</h4>
+                      <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '16px', minHeight: '40px' }}>Take the monthly Shriram AMC product quiz. Top scorers win exclusive AMC merchandise.</p>
+                      <button className="action-btn" style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+                        Start Quiz
+                      </button>
+                    </div>
+
+                    <div style={{ padding: '20px', background: 'var(--bg-secondary)', border: '1px solid var(--glass-border)', borderRadius: '12px' }}>
+                      <h4 style={{ fontSize: '1rem', marginBottom: '8px' }}>Investor Financial Literacy Quiz</h4>
+                      <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '16px', minHeight: '40px' }}>Share this fun, gamified quiz with your clients to test their risk appetite and financial knowledge.</p>
+                      <button className="fund-btn fund-btn-outline" style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px' }} onClick={() => {
+                        setGenericStatus({...genericStatus, quizLink: 'success'});
+                        setTimeout(() => setGenericStatus(prev => ({...prev, quizLink: null})), 3000);
+                      }}>
+                        {genericStatus.quizLink ? <CheckCircle style={{ width: '14px', height: '14px', color: 'var(--color-success)' }} /> : <Copy style={{ width: '14px', height: '14px' }} />}
+                        {genericStatus.quizLink ? 'Copied Link!' : 'Copy Shareable Link'}
+                      </button>
+                    </div>
+
                   </div>
                 </div>
 
@@ -4087,7 +4763,49 @@ export default function App() {
                   </div>
                 </div>
 
+                {/* Visual Goal Tracking & Milestones */}
+                <div style={{ marginTop: '24px' }}>
+                  <h4 style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-primary)' }}>
+                    <Target style={{ width: '18px', height: '18px', color: 'var(--color-success)' }} />
+                    Visual Goal Tracking
+                  </h4>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
+                    {activeClientModal.goals && activeClientModal.goals.map((goal, i) => {
+                      // Mocking goal target amounts for demo
+                      let targetAmount = 50; // default 50L
+                      if (goal.includes('Retirement')) targetAmount = 200;
+                      else if (goal.includes('Education')) targetAmount = 80;
+                      else if (goal.includes('Home')) targetAmount = 150;
+                      
+                      const progress = Math.min(100, Math.round((activeClientModal.aum / targetAmount) * 100));
+                      
+                      return (
+                        <div key={i} className="glass-card" style={{ padding: '16px', borderRadius: '10px' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                            <span style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.9rem' }}>{goal}</span>
+                            <span style={{ color: 'var(--color-success)', fontWeight: 700, fontSize: '0.9rem' }}>{progress}%</span>
+                          </div>
+                          <div style={{ width: '100%', height: '8px', backgroundColor: 'var(--bg-tertiary)', borderRadius: '4px', overflow: 'hidden', marginBottom: '8px' }}>
+                            <div style={{ width: `${progress}%`, height: '100%', backgroundColor: 'var(--color-success)', borderRadius: '4px' }} />
+                          </div>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                            Current: ₹{activeClientModal.aum}L / Target: ₹{targetAmount}L
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+
                 <div style={{ display: 'flex', gap: '12px', marginTop: '30px', paddingTop: '20px', borderTop: '1px solid var(--glass-border)' }}>
+                  <button 
+                    className="download-btn fund-btn fund-btn-primary" 
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', maxWidth: '200px' }}
+                    onClick={() => window.print()}
+                  >
+                    <FileText style={{ width: '16px', height: '16px' }} />
+                    Download Report
+                  </button>
                   <button 
                     className="fund-btn fund-btn-outline" 
                     style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', border: '1px solid var(--accent-gold)', color: 'var(--accent-gold)', maxWidth: '160px' }}
@@ -4510,36 +5228,6 @@ export default function App() {
                   </button>
                 </div>
               )}
-
-              {/* RM Context Actions */}
-              {portalMode === 'rm' && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <button 
-                    style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 12px', border: '1px solid var(--glass-border)', borderRadius: '8px', background: 'rgba(15, 23, 42, 0.03)', color: 'var(--text-secondary)', fontSize: '0.75rem', cursor: 'pointer', textAlign: 'left', width: '100%' }}
-                    onClick={() => { navigateTo('performance'); setShowCopilot(false); }}
-                  >
-                    <Award style={{ width: '12px', height: '12px', color: 'var(--color-success)' }} />
-                    Check Zonal Quota Scorecard
-                  </button>
-
-                  <button 
-                    style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 12px', border: '1px solid var(--glass-border)', borderRadius: '8px', background: 'rgba(15, 23, 42, 0.03)', color: 'var(--text-secondary)', fontSize: '0.75rem', cursor: 'pointer', textAlign: 'left', width: '100%' }}
-                    onClick={() => { navigateTo('sip'); setShowCopilot(false); }}
-                  >
-                    <Map style={{ width: '12px', height: '12px', color: 'var(--color-info)' }} />
-                    Review State-wise SIP Shares
-                  </button>
-
-                  <button 
-                    style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 12px', border: '1px solid var(--glass-border)', borderRadius: '8px', background: 'rgba(15, 23, 42, 0.03)', color: 'var(--text-secondary)', fontSize: '0.75rem', cursor: 'pointer', textAlign: 'left', width: '100%' }}
-                    onClick={() => { navigateTo('ifas'); setRmWellnessFilter('low'); setShowCopilot(false); }}
-                  >
-                    <Building style={{ width: '12px', height: '12px', color: 'var(--color-danger)' }} />
-                    Inspect At-Risk Distributors
-                  </button>
-                </div>
-              )}
-
               {/* Instant Ask AI Strategy input box */}
               <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: '1px solid var(--glass-border)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>Instantly Consult AI:</span>
@@ -4579,6 +5267,119 @@ export default function App() {
         )}
       </div>
 
+      {/* Full Preview Modal for Co-branded Poster */}
+      {showFullPreview && (
+        <div 
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9999,
+            backgroundColor: 'rgba(15, 23, 42, 0.75)',
+            backdropFilter: 'blur(12px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '24px'
+          }}
+          onClick={() => setShowFullPreview(false)}
+        >
+          <div 
+            style={{
+              position: 'relative',
+              width: '100%',
+              maxWidth: '500px',
+              backgroundColor: 'var(--bg-secondary)',
+              borderRadius: '16px',
+              border: '1px solid var(--glass-border)',
+              boxShadow: '0 24px 50px rgba(0, 0, 0, 0.3)',
+              padding: '24px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '16px'
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>Co-branded Poster Full Preview</h3>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Full aspect ratio (1:1) high-resolution campaign banner</span>
+              </div>
+              <button 
+                onClick={() => setShowFullPreview(false)}
+                style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              >
+                <X style={{ width: '20px', height: '20px', color: 'var(--text-secondary)' }} />
+              </button>
+            </div>
+
+            {/* Poster Body */}
+            <div style={{ 
+              width: '100%', 
+              aspectRatio: '1 / 1', 
+              backgroundColor: '#e2e8f0', 
+              borderRadius: '8px', 
+              border: '1px solid var(--glass-border)',
+              backgroundImage: `url(${
+                selectedBanner === 'tax_season' ? '/tax_season.png' :
+                selectedBanner === 'market_volatility' ? '/market_volatility.png' :
+                '/sip_power.png'
+              })`, 
+              backgroundSize: '100% 100%', 
+              backgroundPosition: 'center', 
+              position: 'relative',
+              overflow: 'hidden'
+            }}>
+              {/* Advisor Info Footer */}
+              <div style={{ 
+                position: 'absolute', 
+                bottom: 0, 
+                left: 0, 
+                right: 0, 
+                backgroundColor: 'rgba(15, 23, 42, 0.85)', 
+                backdropFilter: 'blur(4px)', 
+                color: 'white', 
+                padding: '12px 20px', 
+                fontSize: '0.85rem', 
+                display: 'flex', 
+                justifyContent: 'space-between', 
+                borderTop: '1px solid rgba(255,255,255,0.1)' 
+              }}>
+                <span style={{ fontWeight: 600 }}>{coBrandName || 'Rajesh Kumar | ARN-78245'}</span>
+                <span style={{ color: 'var(--accent-gold)', fontWeight: 600 }}>{coBrandPhone || '+91 98765 43210'}</span>
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
+              <button 
+                className="fund-btn fund-btn-outline" 
+                style={{ flex: 1 }} 
+                onClick={() => setShowFullPreview(false)}
+              >
+                Close Preview
+              </button>
+              <button 
+                className="fund-btn fund-btn-primary" 
+                style={{ flex: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }} 
+                onClick={() => {
+                  const a = document.createElement('a');
+                  a.href = selectedBanner === 'tax_season' ? '/tax_season.png' :
+                           selectedBanner === 'market_volatility' ? '/market_volatility.png' :
+                           '/sip_power.png';
+                  a.download = `shriram-${selectedBanner}-cobranded.png`;
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                }}
+              >
+                <Sparkles style={{ width: '16px', height: '16px' }} />
+                Download Image
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
